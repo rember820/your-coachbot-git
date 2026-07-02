@@ -1,0 +1,15 @@
+[Unit]
+Description=Your Coach Bot - Cycling Training Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/your-coach-bot
+EnvironmentFile=/opt/your-coach-bot/.env
+ExecStart=/opt/your-coach-bot/.venv/bin/uvicorn web.app:app --host 0.0.0.0 --port 8081
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

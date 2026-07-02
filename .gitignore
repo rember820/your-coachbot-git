@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+data/*.json
+!data/files.py
+workout_library/*.zwo
+*.egg-info/
+dist/
+build/
+.pytest_cache/

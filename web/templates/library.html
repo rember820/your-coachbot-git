@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Workout Library - Coach Bot{% endblock %}
+
+{% block content %}
+<h2>Workout Library</h2>
+
+{% if workouts %}
+<div class="workout-grid">
+    {% for w in workouts %}
+    <div class="workout-card">
+        <h3>{{ w.name }}</h3>
+        <p class="workout-desc">{{ w.description or 'No description' }}</p>
+        <div class="workout-meta">
+            <span>Duration: {{ w.duration }}s</span>
+        </div>
+        {% if w.intervals %}
+        <div class="workout-intervals">{{ w.intervals }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">No workouts found. Add .zwo files to the workout_library/ directory.</p>
+{% endif %}
+{% endblock %}

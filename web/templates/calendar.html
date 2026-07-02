@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Calendar - Coach Bot{% endblock %}
+
+{% block content %}
+<div class="calendar-header">
+    <a href="/calendar?year={{ prev_year }}&month={{ prev_month }}" class="btn btn-sm">&larr; Prev</a>
+    <h2>{{ month_name }} {{ year }}</h2>
+    <a href="/calendar?year={{ next_year }}&month={{ next_month }}" class="btn btn-sm">Next &rarr;</a>
+</div>
+
+<div class="calendar-grid">
+    <div class="cal-day-name">Mon</div>
+    <div class="cal-day-name">Tue</div>
+    <div class="cal-day-name">Wed</div>
+    <div class="cal-day-name">Thu</div>
+    <div class="cal-day-name">Fri</div>
+    <div class="cal-day-name">Sat</div>
+    <div class="cal-day-name">Sun</div>
+
+    {% for week in weeks %}
+    {% for day in week %}
+    {% if day is none %}
+    <div class="cal-cell empty"></div>
+    {% else %}
+    <div class="cal-cell">
+        <div class="cal-day-num">{{ day }}</div>
+        {% if day in activities_by_day %}
+        {% for act in activities_by_day[day] %}
+        <div class="cal-activity type-{{ act.type | lower | replace(' ', '-') }}">
+            {{ act.miles }}mi
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% if day in events_by_day %}
+        {% for evt in events_by_day[day] %}
+        <div class="cal-event">{{ evt.name }}</div>
+        {% endfor %}
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endfor %}
+    {% endfor %}
+</div>
+{% endblock %}

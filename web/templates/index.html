@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Daily Briefing - Coach Bot{% endblock %}
+
+{% block content %}
+<div class="stats-row">
+    <div class="stat-card {% if metrics.tsb and metrics.tsb > 0 %}positive{% elif metrics.tsb and metrics.tsb < -10 %}negative{% endif %}">
+        <div class="stat-label">Form (TSB)</div>
+        <div class="stat-value">{{ metrics.tsb or '—' }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Fitness (CTL)</div>
+        <div class="stat-value">{{ metrics.ctl or '—' }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Fatigue (ATL)</div>
+        <div class="stat-value">{{ metrics.atl or '—' }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Miles This Week</div>
+        <div class="stat-value">{{ week_miles }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Resting HR</div>
+        <div class="stat-value">{{ metrics.resting_hr or '—' }} <span class="stat-unit">bpm</span></div>
+    </div>
+</div>
+
+<div class="weekly-progress">
+    <div class="progress-header">
+        <span>Weekly Miles: {{ week_miles }} / {{ weekly_goal or '—' }}</span>
+        <span>{{ weekly_pct }}%</span>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ weekly_pct }}%"></div>
+    </div>
+</div>
+
+<div class="briefing-section">
+    <div class="briefing-header">
+        <h2>Daily Briefing</h2>
+        <form method="post" action="/refresh-briefing">
+            <button type="submit" class="btn btn-sm">Refresh</button>
+        </form>
+    </div>
+    <div class="briefing-text">{{ briefing }}</div>
+</div>
+
+<div class="chat-section">
+    <h2>Coach Chat</h2>
+    <div class="chat-history" id="chatHistory">
+        {% for msg in chat_history %}
+        <div class="chat-msg {{ msg.role }}">
+            <div class="chat-role">{{ 'You' if msg.role == 'user' else 'Coach' }}</div>
+            <div class="chat-content">{{ msg.content }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    <form method="post" action="/chat" class="chat-form">
+        <input type="text" name="message" placeholder="Ask your coach..." autocomplete="off" required>
+        <button type="submit" class="btn">Send</button>
+    </form>
+</div>
+
+<div class="rides-section">
+    <h2>Recent Rides</h2>
+    <table class="rides-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Miles</th>
+                <th>Avg Speed</th>
+                <th>Elevation</th>
+                <th>Duration</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ride in rides %}
+            <tr>
+                <td>{{ ride.date }}</td>
+                <td>{{ ride.name }}</td>
+                <td>{{ ride.miles }}</td>
+                <td>{{ ride.avg_speed_mph }} mph</td>
+                <td>{{ ride.elevation_ft|int }} ft</td>
+                <td>{{ ride.duration_min }} min</td>
+            </tr>
+            {% endfor %}
+            {% if not rides %}
+            <tr><td colspan="6">No recent rides</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% if benchmark_trends %}
+<div class="rides-section">
+    <h2>Benchmark Ride Trends</h2>
+    {% for name, matches in benchmark_trends.items() %}
+    <div class="benchmark-trend-card">
+        <h3>{{ name }}</h3>
+        <table class="rides-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Miles</th>
+                    <th>Avg Speed</th>
+                    <th>Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in matches[:8] %}
+                <tr>
+                    <td>{{ m.date }}</td>
+                    <td>{{ m.miles }} mi</td>
+                    <td>{{ m.avg_speed_mph }} mph</td>
+                    <td>{{ m.duration_min }} min</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const chatHistory = document.getElementById('chatHistory');
+    if (chatHistory) chatHistory.scrollTop = chatHistory.scrollHeight;
+</script>
+{% endblock %}

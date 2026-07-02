@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Power Profile - Coach Bot{% endblock %}
+
+{% block content %}
+<h2>Power Profile</h2>
+
+<div class="power-stats">
+    <div class="stat-card">
+        <div class="stat-label">FTP</div>
+        <div class="stat-value">{{ ftp or '—' }}W</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">W/kg</div>
+        <div class="stat-value">{{ w_per_kg or '—' }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Peak 5s</div>
+        <div class="stat-value">{{ peak_5s or '—' }}W</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Peak 1min</div>
+        <div class="stat-value">{{ peak_1min or '—' }}W</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Peak 5min</div>
+        <div class="stat-value">{{ peak_5min or '—' }}W</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Peak 20min</div>
+        <div class="stat-value">{{ peak_20min or '—' }}W</div>
+    </div>
+</div>
+
+<div class="chart-container">
+    <canvas id="powerChart"></canvas>
+</div>
+
+<h3>Best Efforts</h3>
+<table class="rides-table">
+    <thead>
+        <tr>
+            <th>Duration</th>
+            <th>Watts</th>
+            <th>% FTP</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in efforts %}
+        <tr>
+            <td>{{ e.label }}</td>
+            <td>{{ e.watts }}W</td>
+            <td class="{% if e.pct_ftp and e.pct_ftp >= 120 %}effort-gold{% elif e.pct_ftp and e.pct_ftp >= 100 %}effort-green{% elif e.pct_ftp and e.pct_ftp >= 80 %}effort-yellow{% else %}effort-red{% endif %}">
+                {{ e.pct_ftp }}%{% if e.pct_ftp %} FTP{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const curveData = {{ curve_data | safe }};
+    if (curveData.length > 0) {
+        new Chart(document.getElementById('powerChart'), {
+            type: 'line',
+            data: {
+                datasets: [{
+                    label: 'Power (W)',
+                    data: curveData,
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    fill: true,
+                    pointRadius: 2,
+                    tension: 0.3,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        type: 'logarithmic',
+                        title: { display: true, text: 'Duration (seconds)' },
+                    },
+                    y: {
+                        title: { display: true, text: 'Power (W)' },
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

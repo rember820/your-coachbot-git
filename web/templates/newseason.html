@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Season Setup - Coach Bot{% endblock %}
+
+{% block content %}
+<h2>Season Setup</h2>
+
+{% if saved %}
+<div class="alert-success">Season data saved successfully.</div>
+{% endif %}
+
+<form method="post" action="/newseason" class="season-form">
+
+    <fieldset class="form-section">
+        <legend>Training Volume</legend>
+        <div class="form-group">
+            <label for="weekly_mileage_goal">Weekly Mileage Goal</label>
+            <input type="number" name="weekly_mileage_goal" id="weekly_mileage_goal"
+                   value="{{ season.weekly_mileage_goal or '' }}" placeholder="e.g. 150">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="training_time_hours">Available Hours / Week</label>
+                <input type="number" name="training_time_hours" id="training_time_hours" step="0.5"
+                       value="{{ season.training_time_hours or '' }}" placeholder="e.g. 8">
+            </div>
+            <div class="form-group">
+                <label for="rides_per_week">Rides / Week</label>
+                <input type="number" name="rides_per_week" id="rides_per_week"
+                       value="{{ season.rides_per_week or '' }}" placeholder="e.g. 4">
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Season & Goals</legend>
+        <div class="form-group">
+            <label for="season_phase">Season Phase</label>
+            <select name="season_phase" id="season_phase">
+                <option value="">Select phase...</option>
+                <option value="Base" {% if season.season_phase == 'Base' %}selected{% endif %}>Base</option>
+                <option value="Build" {% if season.season_phase == 'Build' %}selected{% endif %}>Build</option>
+                <option value="Peak" {% if season.season_phase == 'Peak' %}selected{% endif %}>Peak</option>
+                <option value="Race" {% if season.season_phase == 'Race' %}selected{% endif %}>Race</option>
+                <option value="Recovery" {% if season.season_phase == 'Recovery' %}selected{% endif %}>Recovery / Off-season</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="rider_type">Rider Type</label>
+            <select name="rider_type" id="rider_type">
+                <option value="">Select type...</option>
+                <option value="All-rounder" {% if season.rider_type == 'All-rounder' %}selected{% endif %}>All-rounder</option>
+                <option value="Climber" {% if season.rider_type == 'Climber' %}selected{% endif %}>Climber</option>
+                <option value="Sprinter" {% if season.rider_type == 'Sprinter' %}selected{% endif %}>Sprinter</option>
+                <option value="Time trialist" {% if season.rider_type == 'Time trialist' %}selected{% endif %}>Time trialist</option>
+                <option value="Endurance" {% if season.rider_type == 'Endurance' %}selected{% endif %}>Endurance / Gran fondo</option>
+                <option value="Gravel" {% if season.rider_type == 'Gravel' %}selected{% endif %}>Gravel / Adventure</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="event_focus">Event Focus (one per line)</label>
+            <p class="form-help">Types of events you're targeting: crits, gran fondos, centuries, climbs, TTs, etc.</p>
+            <textarea name="event_focus" id="event_focus" rows="3"
+                      placeholder="Gran fondos&#10;Climb challenges&#10;Social centuries">{{ season.event_focus | join('\n') }}</textarea>
+        </div>
+        <div class="form-group">
+            <label for="target_events">Target Events (one per line)</label>
+            <textarea name="target_events" id="target_events" rows="4"
+                      placeholder="Event Name - Date&#10;Another Event - Date">{{ season.target_events | join('\n') }}</textarea>
+        </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Health & Preferences</legend>
+        <div class="form-group">
+            <label for="limitations">Limitations / Injuries</label>
+            <p class="form-help">Known issues the coach should factor in.</p>
+            <textarea name="limitations" id="limitations" rows="2"
+                      placeholder="e.g. Bad knee on left side, history of back pain on long rides...">{{ season.limitations }}</textarea>
+        </div>
+        <div class="form-group">
+            <label for="training_preferences">Training Preferences</label>
+            <p class="form-help">Indoor vs outdoor, group vs solo, preferred ride times, etc.</p>
+            <textarea name="training_preferences" id="training_preferences" rows="2"
+                      placeholder="e.g. Outdoor only, prefer morning rides, love group rides on weekends...">{{ season.training_preferences }}</textarea>
+        </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Regular Group Rides</legend>
+        <p class="form-help">Recurring social/group rides that are part of your weekly routine.</p>
+        <div id="groupRidesContainer">
+            {% for g in season.regular_group_rides %}
+            <div class="benchmark-row">
+                <input type="text" name="g_name" value="{{ g.name }}" placeholder="Ride name">
+                <input type="text" name="g_day" value="{{ g.day }}" placeholder="Day (e.g. Saturday)">
+                <input type="text" name="g_description" value="{{ g.description }}" placeholder="Notes (distance, pace, club)">
+                <button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">Remove</button>
+            </div>
+            {% endfor %}
+        </div>
+        <button type="button" class="btn btn-sm" onclick="addGroupRide()">+ Add Group Ride</button>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Benchmark Rides</legend>
+        <p class="form-help">Recurring rides used as fitness markers. Enter the name pattern the coach should match in Strava (e.g. "World's Toughest"). Speed will be tracked over time.</p>
+        <div id="benchmarkContainer">
+            {% for b in season.benchmark_rides %}
+            <div class="benchmark-row">
+                <input type="text" name="b_name" value="{{ b.name }}" placeholder="Name pattern (e.g. World's Toughest)">
+                <input type="text" name="b_day" value="{{ b.day }}" placeholder="Day (e.g. Tuesday)">
+                <input type="text" name="b_distance" value="{{ b.distance }}" placeholder="Distance (mi)">
+                <input type="text" name="b_description" value="{{ b.description }}" placeholder="Notes">
+                <button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">Remove</button>
+            </div>
+            {% endfor %}
+        </div>
+        <button type="button" class="btn btn-sm" onclick="addBenchmark()">+ Add Benchmark Ride</button>
+    </fieldset>
+
+    <fieldset class="form-section">
+        <legend>Notes</legend>
+        <div class="form-group">
+            <textarea name="notes" id="notes" rows="3"
+                      placeholder="Anything else the coach should know...">{{ season.notes }}</textarea>
+        </div>
+    </fieldset>
+
+    <input type="hidden" name="benchmark_rides_json" id="benchmark_rides_json" value="[]">
+    <input type="hidden" name="group_rides_json" id="group_rides_json" value="[]">
+
+    <button type="submit" class="btn">Save Season</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function addBenchmark() {
+        const container = document.getElementById('benchmarkContainer');
+        const row = document.createElement('div');
+        row.className = 'benchmark-row';
+        row.innerHTML = `
+            <input type="text" name="b_name" placeholder="Name pattern (e.g. World's Toughest)">
+            <input type="text" name="b_day" placeholder="Day (e.g. Tuesday)">
+            <input type="text" name="b_distance" placeholder="Distance (mi)">
+            <input type="text" name="b_description" placeholder="Notes">
+            <button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">Remove</button>
+        `;
+        container.appendChild(row);
+    }
+
+    function addGroupRide() {
+        const container = document.getElementById('groupRidesContainer');
+        const row = document.createElement('div');
+        row.className = 'benchmark-row';
+        row.innerHTML = `
+            <input type="text" name="g_name" placeholder="Ride name">
+            <input type="text" name="g_day" placeholder="Day (e.g. Saturday)">
+            <input type="text" name="g_description" placeholder="Notes (distance, pace, club)">
+            <button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">Remove</button>
+        `;
+        container.appendChild(row);
+    }
+
+    document.querySelector('.season-form').addEventListener('submit', function(e) {
+        const benchRows = document.querySelectorAll('#benchmarkContainer .benchmark-row');
+        const benchmarks = [];
+        benchRows.forEach(row => {
+            const name = row.querySelector('[name="b_name"]').value.trim();
+            if (name) {
+                benchmarks.push({
+                    name: name,
+                    day: row.querySelector('[name="b_day"]').value.trim(),
+                    distance: row.querySelector('[name="b_distance"]').value.trim(),
+                    description: row.querySelector('[name="b_description"]').value.trim(),
+                });
+            }
+        });
+        document.getElementById('benchmark_rides_json').value = JSON.stringify(benchmarks);
+
+        const groupRows = document.querySelectorAll('#groupRidesContainer .benchmark-row');
+        const groupRides = [];
+        groupRows.forEach(row => {
+            const name = row.querySelector('[name="g_name"]').value.trim();
+            if (name) {
+                groupRides.push({
+                    name: name,
+                    day: row.querySelector('[name="g_day"]').value.trim(),
+                    description: row.querySelector('[name="g_description"]').value.trim(),
+                });
+            }
+        });
+        document.getElementById('group_rides_json').value = JSON.stringify(groupRides);
+    });
+</script>
+{% endblock %}
